@@ -11,7 +11,7 @@
 /* ===== CONTROL DE VERSION (evita que celulares/laptops se queden con version vieja en cache) =====
    Cada vez que subas un index.html actualizado, cambia este numero (ej: 20260711).
    El sistema detecta el cambio y recarga automaticamente la version nueva. */
-var APP_VERSION = "20261203a";
+var APP_VERSION = "20261208a";
 (function(){
   try{
     var key = 'ims_p1p_version';
@@ -1130,10 +1130,10 @@ async function loadFromFirestore() {
     const snap = await db.collection('planta1_papel_inventario').get();
     if (snap.empty) return;
     const firestoreItems = [];
-    snap.forEach(d => firestoreItems.push(d.data()));
+    snap.forEach(d => { const x = d.data(); x._docId = d.id; firestoreItems.push(x); });
     if (firestoreItems.length > 0) {
-      const masterOnly = items.filter(i => !firestoreItems.find(fi => fi.pn === i.pn && fi.desc === i.desc));
-      items = [...firestoreItems, ...masterOnly];
+      // [2026-12-08] Solo la base de datos: ya no se agregan renglones de la lista base ni de la copia local (causaban duplicados fantasma)
+      items = firestoreItems;
       saveLocal();
       updateDash(); renderInv(); renderHist(); renderLocMap();
       toast('📦 Inventario sincronizado (' + firestoreItems.length + ' items)', 'ok');
